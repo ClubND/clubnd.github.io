@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Club ND - Administradores</title>
+<style>body{margin:0;background:#0d0615;color:#ecc66e;font-family:Georgia,serif;text-align:center}h1{letter-spacing:5px}
+.box{max-width:620px;margin:30px auto;border:2px solid #a04ad0;border-radius:14px;background:#1a0c28;padding:20px}
+input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#0d0615;color:#ecc66e;margin:4px}button{background:#d6ac54;color:#1a0c28;cursor:pointer;border:0}
+#chat{height:52vh;overflow:auto;text-align:left;border:1px solid #d6ac5455;border-radius:10px;padding:10px;margin-bottom:8px}.m{margin:8px 0}.m b{color:#d9a7ff;font-size:13px}.m img{max-width:100%;border-radius:8px;display:block;margin-top:4px}.m small{color:#7d6a98}</style></head><body>
+<h1>ADMINISTRADORES</h1><div class="box" id="v"></div>
+<script>
+// ===== CONFIGURACION: direccion de la aplicacion web de Google Apps Script (termina en /exec) =====
+const API_URL="https://script.google.com/macros/s/AKfycbx-_bSnORLDs5IysjzUTABBrScb8rNi-D6ghoS3V81U2NP6MAErHeny0CRhQKSV7zshzw/exec";
+// ===============================================================================================
+const v=document.getElementById("v"),$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ERR={wait:"Espera un minuto antes de pedir otro codigo.",code:"Codigo incorrecto o caducado.",locked:"Demasiados fallos. Espera 10 minutos.",session:"Tu sesion termino. Entra otra vez.",big:"La captura es demasiado grande.",invalid:"Revisa los datos.",server:"Error del servidor."};
+let token=sessionStorage.nd_tok||"",email="";
+if(!API_URL){v.textContent="Falta configurar el servidor.";}else{
+async function api(d){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
+function login(msg){v.innerHTML=`<p>${msg||"Escribe tu correo y recibiras un codigo de 6 cifras."}</p><input id="e" type="email" placeholder="correo"><button id="s">Enviar codigo</button><div id="c" style="display:none"><input id="k" inputmode="numeric" maxlength="6" placeholder="codigo"><button id="o">Entrar</button></div>`;
+$("#s").onclick=async()=>{email=$("#e").value.trim();const r=await api({action:"sendCode",email});if(!r.ok)return login(ERR[r.error]||"Error");$("#c").style.display="block"};
+$("#o").onclick=async()=>{const r=await api({action:"verify",email,code:$("#k").value});if(!r.ok)return login(ERR[r.error]||"Error");token=r.token;sessionStorage.nd_tok=token;panel()}}
+function reduce(f){return new Promise(res=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.src=URL.createObjectURL(f)})}
+let vistos=0,timer;
+async function panel(){const r=await api({action:"list",token});if(!r.ok){sessionStorage.removeItem("nd_tok");return login(ERR[r.error])}
+ if(!$("#chat")){v.innerHTML=`<p>Chat privado (${esc(r.email)}) <button id="x">Salir</button></p><div id="chat"></div><input id="t" placeholder="mensaje" style="width:55%"><button id="n">Enviar</button><br><input id="f" type="file" accept="image/*"><button id="u">Enviar captura</button>`;
+  $("#x").onclick=()=>{clearInterval(timer);sessionStorage.removeItem("nd_tok");login()};
+  $("#n").onclick=async()=>{const t=$("#t").value.trim();if(!t)return;$("#t").value="";await api({action:"post",token,text:t});panel()};
+  $("#u").onclick=async()=>{const f=$("#f").files[0];if(!f)return;const img=await reduce(f);const x=await api({action:"post",token,text:$("#t").value.trim(),image:img});if(!x.ok)return alert(ERR[x.error]||"Error");$("#t").value="";$("#f").value="";panel()};
+  vistos=0;timer=setInterval(panel,8000)}
+ const chat=$("#chat");for(const m of r.msgs){if(m.id<=vistos)continue;vistos=m.id;const d=document.createElement("div");d.className="m";d.innerHTML=`<b>${esc(m.autor)}</b> <small>${new Date(m.t).toLocaleString()}</small><div>${esc(m.texto)}</div>`;chat.append(d);
+  if(m.img)api({action:"image",token,id:m.id}).then(x=>{if(x.ok){const i=document.createElement("img");i.src=x.data;d.append(i);chat.scrollTop=chat.scrollHeight}})}
+ chat.scrollTop=chat.scrollHeight}
+token?panel():login();}
+</script></body></html>
