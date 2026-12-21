@@ -10,7 +10,7 @@ const API_URL="https://script.google.com/macros/s/AKfycbx-_bSnORLDs5IysjzUTABBrS
 // ===============================================================================================
 const v=document.getElementById("v"),$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ERR={wait:"Espera un minuto antes de pedir otro codigo.",code:"Codigo incorrecto o caducado.",locked:"Demasiados fallos. Espera 10 minutos.",session:"Tu sesion termino. Entra otra vez.",big:"La captura es demasiado grande.",invalid:"Revisa los datos.",server:"Error del servidor."};
+const ERR={wait:"Espera un minuto antes de pedir otro codigo.",code:"Codigo incorrecto o caducado.",locked:"Demasiados fallos. Espera 10 minutos.",session:"Tu sesion termino. Entra otra vez.",big:"La captura es demasiado grande.",invalid:"Revisa los datos.",forbidden:"Solo el dueno puede hacer eso.",server:"Error del servidor."};
 let token=sessionStorage.nd_tok||"",email="";
 if(!API_URL){v.textContent="Falta configurar el servidor.";}else{
 async function api(d){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
@@ -18,9 +18,13 @@ function login(msg){v.innerHTML=`<p>${msg||"Escribe tu correo y recibiras un cod
 $("#s").onclick=async()=>{email=$("#e").value.trim();const r=await api({action:"sendCode",email});if(!r.ok)return login(ERR[r.error]||"Error");$("#c").style.display="block"};
 $("#o").onclick=async()=>{const r=await api({action:"verify",email,code:$("#k").value});if(!r.ok)return login(ERR[r.error]||"Error");token=r.token;sessionStorage.nd_tok=token;panel()}}
 function reduce(f){return new Promise(res=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.src=URL.createObjectURL(f)})}
+function pintaAdm(l){const a=$("#adm");a.innerHTML="<b>Administradores</b> (solo tu los ves)<br>"+l.map((n,i)=>`<div>${esc(n)} ${n==="Dueno"?"":`<button data-i="${i}">Quitar</button>`}</div>`).join("")+`<input id="ne" type="email" placeholder="correo nuevo"><button id="na">Anadir</button>`;
+ a.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{if(!confirm("Quitar este administrador?"))return;const x=await api({action:"removeAdmin",token,index:Number(b.dataset.i)});if(x.ok)pintaAdm(x.admins);else alert(ERR[x.error]||"Error")});
+ $("#na").onclick=async()=>{const x=await api({action:"addAdmin",token,email:$("#ne").value});if(x.ok)pintaAdm(x.admins);else alert(ERR[x.error]||"Error")}}
 let vistos=0,timer;
 async function panel(){const r=await api({action:"list",token});if(!r.ok){sessionStorage.removeItem("nd_tok");return login(ERR[r.error])}
- if(!$("#chat")){v.innerHTML=`<p>Chat privado (${esc(r.email)}) <button id="x">Salir</button></p><div id="chat"></div><input id="t" placeholder="mensaje" style="width:55%"><button id="n">Enviar</button><br><input id="f" type="file" accept="image/*"><button id="u">Enviar captura</button>`;
+ if(!$("#chat")){v.innerHTML=`<p>Chat privado (${esc(r.who)}) <button id="x">Salir</button>${r.owner?` <button id="g">Administradores</button>`:""}</p><div id="adm" style="display:none;text-align:left"></div><div id="chat"></div><input id="t" placeholder="mensaje" style="width:55%"><button id="n">Enviar</button><br><input id="f" type="file" accept="image/*"><button id="u">Enviar captura</button>`;
+  if($("#g"))$("#g").onclick=async()=>{const a=$("#adm");if(a.style.display==="block"){a.style.display="none";return}const x=await api({action:"admins",token});if(!x.ok)return alert(ERR[x.error]||"Error");pintaAdm(x.admins);a.style.display="block"};
   $("#x").onclick=()=>{clearInterval(timer);sessionStorage.removeItem("nd_tok");login()};
   $("#n").onclick=async()=>{const t=$("#t").value.trim();if(!t)return;$("#t").value="";await api({action:"post",token,text:t});panel()};
   $("#u").onclick=async()=>{const f=$("#f").files[0];if(!f)return;const img=await reduce(f);const x=await api({action:"post",token,text:$("#t").value.trim(),image:img});if(!x.ok)return alert(ERR[x.error]||"Error");$("#t").value="";$("#f").value="";panel()};
