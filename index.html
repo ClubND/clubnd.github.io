@@ -25,7 +25,7 @@ section{padding:44px 14px;max-width:1200px;margin:auto}h2{color:#d9a7ff;letter-s
 #lb i{position:absolute;top:50%;font-style:normal;font-size:50px;color:var(--o);cursor:pointer;padding:12px;user-select:none}#lb .l{left:6px}#lb .r{right:6px}#lb .x{top:10px;right:16px;font-size:36px}
 #gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;flex-direction:column;align-items:center;justify-content:center}
 footer{padding:34px;color:#7d6a98;font-size:13px}
-</style></head><body><canvas id="fx"></canvas>
+a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
 <div id="gate"><h1 style="font-size:46px">CLUB ND</h1><p class="s" data-t="gate">Inicia sesion con Google para entrar</p><div id="gbtn"></div></div>
 <nav><a href="#fotos" data-t="n1">FOTOS</a><a href="#cuadros" data-t="n2">CUADROS</a><a href="#privado" data-t="n3">PRIVADO</a><a href="#mas18">+18</a><button class="o" id="lang">EN</button></nav>
 <div class="hero"><h1>CLUB ND</h1><p>N E O D E S T I N Y</p><a class="btn" href="#fotos" data-t="ver">Ver el club</a></div>
@@ -42,11 +42,15 @@ footer{padding:34px;color:#7d6a98;font-size:13px}
 const GOOGLE_CLIENT_ID="";   // ID de cliente de Google. Vacio = web abierta y apartado privado cerrado.
 const PAYPAL_CLIENT_ID="";   // ID de cliente de PayPal. Vacio = pago desactivado.
 const PRECIO="1.00", MONEDA="EUR";
+// Metodos de pago GRATUITOS (sin comision para quien cobra entre cuentas personales). Vacio = ese metodo no sale.
+const PAYPAL_ME="";          // tu usuario de paypal.me, ej. "ClubND"  (https://paypal.me/ClubND)
+const REVOLUT_ME="";         // tu usuario de revolut.me, ej. "clubnd"  (https://revolut.me/clubnd)
+const BIZUM="";              // telefono para Bizum (solo si es de Espana), ej. "600123456"
 const PRIVADOS=[];           // correos de Google con acceso al apartado privado, ej. ["alguien@gmail.com"]
 // ===================================================
 const $=id=>document.getElementById(id);
-const T={es:{n1:"FOTOS",n2:"CUADROS",n3:"PRIVADO",ver:"Ver el club",s1:"cuadros VIP",s2:"salas principales",t1:"EL CLUB",d1:"Sala principal, Sala Pole, Recepcion y Privado VIP.",t2:"CUADROS DEL MUNDO",d2:"Cada cuadro tiene un numerito. Aqui ves cuales estan libres.",all:"Todos",free:"Solo libres",t3:"APARTADO PRIVADO",gate:"Inicia sesion con Google para entrar",libre:"Libre",ocu:"Ocupado",lock:"Apartado solo para miembros. Inicia sesion con Google.",ok:"Bienvenido/a.",nop:"Tu cuenta no tiene acceso a este apartado.",s18:"Esta zona es solo para mayores de 18 anos.",y18:"Soy mayor de 18",pag:"Acceso: pago unico por PayPal",soon:"Pago proximamente.",unl:"Acceso desbloqueado en este navegador."},
-en:{n1:"PHOTOS",n2:"FRAMES",n3:"PRIVATE",ver:"See the club",s1:"VIP frames",s2:"main rooms",t1:"THE CLUB",d1:"Main hall, Pole room, Reception and VIP Private.",t2:"WORLD FRAMES",d2:"Every frame has a small number. See which ones are free.",all:"All",free:"Only free",t3:"PRIVATE AREA",gate:"Sign in with Google to enter",libre:"Free",ocu:"Taken",lock:"Members only. Sign in with Google.",ok:"Welcome.",nop:"Your account has no access to this area.",s18:"This area is for adults (18+) only.",y18:"I am over 18",pag:"Access: one-time PayPal payment",soon:"Payment coming soon.",unl:"Access unlocked on this browser."}};
+const T={es:{n1:"FOTOS",n2:"CUADROS",n3:"PRIVADO",ver:"Ver el club",s1:"cuadros VIP",s2:"salas principales",t1:"EL CLUB",d1:"Sala principal, Sala Pole, Recepcion y Privado VIP.",t2:"CUADROS DEL MUNDO",d2:"Cada cuadro tiene un numerito. Aqui ves cuales estan libres.",all:"Todos",free:"Solo libres",t3:"APARTADO PRIVADO",gate:"Inicia sesion con Google para entrar",libre:"Libre",ocu:"Ocupado",lock:"Apartado solo para miembros. Inicia sesion con Google.",ok:"Bienvenido/a.",nop:"Tu cuenta no tiene acceso a este apartado.",s18:"Esta zona es solo para mayores de 18 anos.",y18:"Soy mayor de 18",pag:"Acceso: pago unico",man:"Despues de pagar, enviale la captura a un administrador del club para activar tu acceso.",soon:"Pago proximamente.",unl:"Acceso desbloqueado en este navegador."},
+en:{n1:"PHOTOS",n2:"FRAMES",n3:"PRIVATE",ver:"See the club",s1:"VIP frames",s2:"main rooms",t1:"THE CLUB",d1:"Main hall, Pole room, Reception and VIP Private.",t2:"WORLD FRAMES",d2:"Every frame has a small number. See which ones are free.",all:"All",free:"Only free",t3:"PRIVATE AREA",gate:"Sign in with Google to enter",libre:"Free",ocu:"Taken",lock:"Members only. Sign in with Google.",ok:"Welcome.",nop:"Your account has no access to this area.",s18:"This area is for adults (18+) only.",y18:"I am over 18",pag:"Access: one-time payment",man:"After paying, send the screenshot to a club administrator to activate your access.",soon:"Payment coming soon.",unl:"Access unlocked on this browser."}};
 let L=localStorage.nd_lang||"es";
 function tr(){document.documentElement.lang=L;document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L][e.dataset.t];if(v)e.textContent=v});$("lang").textContent=L=="es"?"EN":"ES";drawFr();paintPriv();paso1()}
 $("lang").onclick=()=>{L=L=="es"?"en":"es";localStorage.nd_lang=L;tr()};
@@ -73,10 +77,19 @@ if(GOOGLE_CLIENT_ID&&!sessionStorage.nd_user){$("gate").style.display="flex";con
 function paso1(){const ad=$("adult");ad.innerHTML="<p>"+T[L].s18+"</p><button id='si'>"+T[L].y18+"</button>";$("si").onclick=paso2}
 function paso2(){const ad=$("adult");
  if(localStorage.nd_pagado){ad.innerHTML="<p>"+T[L].unl+"</p>";return}
- if(!PAYPAL_CLIENT_ID){ad.innerHTML="<p>"+PRECIO+" "+MONEDA+" PayPal</p><p class='s'>"+T[L].soon+"</p>";return}
- ad.innerHTML="<p>"+T[L].pag+": "+PRECIO+" "+MONEDA+"</p><div id='pp'></div>";
- const s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+PAYPAL_CLIENT_ID+"&currency="+MONEDA;
- s.onload=()=>paypal.Buttons({createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{value:PRECIO}}]}),onApprove:(d,a)=>a.order.capture().then(()=>{localStorage.nd_pagado="1";paso2()})}).render("#pp");document.head.append(s)}
+ const ok=/^[A-Za-z0-9._-]{2,40}$/, bz=/^[0-9+ ]{9,16}$/;
+ const links=[];
+ if(ok.test(PAYPAL_ME))links.push(["PayPal.me","https://paypal.me/"+PAYPAL_ME+"/"+PRECIO+MONEDA]);
+ if(ok.test(REVOLUT_ME))links.push(["Revolut","https://revolut.me/"+REVOLUT_ME]);
+ const bizum=bz.test(BIZUM)?BIZUM:"";
+ if(!PAYPAL_CLIENT_ID&&!links.length&&!bizum){ad.innerHTML="<p>"+PRECIO+" "+MONEDA+"</p><p class='s'>"+T[L].soon+"</p>";return}
+ ad.innerHTML="<p>"+T[L].pag+": "+PRECIO+" "+MONEDA+"</p><div id='pp'></div><div id='mt'></div>";
+ const mt=$("mt");
+ for(const[n,u]of links){const x=document.createElement("a");x.href=u;x.target="_blank";x.rel="noopener noreferrer";x.className="pay";x.textContent=n;mt.append(x)}
+ if(bizum){const x=document.createElement("p");x.textContent="Bizum: "+bizum;mt.append(x)}
+ if(links.length||bizum){const x=document.createElement("p");x.className="s";x.textContent=T[L].man;mt.append(x)}
+ if(PAYPAL_CLIENT_ID){const s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&currency="+MONEDA;
+ s.onload=()=>paypal.Buttons({createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{value:PRECIO}}]}),onApprove:(d,a)=>a.order.capture().then(()=>{localStorage.nd_pagado="1";paso2()})}).render("#pp");document.head.append(s)}}
 // efectos: aparicion al hacer scroll + particulas neon
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});document.querySelectorAll(".rv").forEach(e=>io.observe(e));
 const cv=$("fx"),cx=cv.getContext("2d");let W,H,P=[];function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
