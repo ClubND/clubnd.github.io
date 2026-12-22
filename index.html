@@ -25,15 +25,16 @@ section{padding:44px 14px;max-width:1200px;margin:auto}h2{color:#d9a7ff;letter-s
 #lb i{position:absolute;top:50%;font-style:normal;font-size:50px;color:var(--o);cursor:pointer;padding:12px;user-select:none}#lb .l{left:6px}#lb .r{right:6px}#lb .x{top:10px;right:16px;font-size:36px}
 #gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;flex-direction:column;align-items:center;justify-content:center}
 footer{padding:34px;color:#7d6a98;font-size:13px}
-a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
+.vi,#vipbox select{display:block;width:100%;max-width:420px;margin:8px auto;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#1a0c28;color:#f4e9ff;font:inherit}a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
 <div id="gate"><h1 style="font-size:46px">CLUB ND</h1><p class="s" data-t="gate">Inicia sesion con Google para entrar</p><div id="gbtn"></div></div>
-<nav><a href="#fotos" data-t="n1">FOTOS</a><a href="#cuadros" data-t="n2">CUADROS</a><a href="#privado" data-t="n3">PRIVADO</a><a href="#mas18">+18</a><button class="o" id="lang">EN</button></nav>
+<nav><a href="#fotos" data-t="n1">FOTOS</a><a href="#cuadros" data-t="n2">CUADROS</a><a href="#privado" data-t="n3">PRIVADO</a><a href="#vip">VIP</a><a href="#mas18">+18</a><button class="o" id="lang">EN</button></nav>
 <div class="hero"><h1>CLUB ND</h1><p>N E O D E S T I N Y</p><a class="btn" href="#fotos" data-t="ver">Ver el club</a></div>
 <section class="rv"><div class="stats"><div class="stat"><b>34</b><span data-t="s1">cuadros VIP</span></div><div class="stat"><b>4</b><span data-t="s2">salas principales</span></div><div class="stat"><b>PC + Quest</b><span>VRChat</span></div></div></section>
 <section id="fotos" class="rv"><h2 data-t="t1">EL CLUB</h2><p class="s" data-t="d1">Sala principal, Sala Pole, Recepcion y Privado VIP.</p><div class="gal" id="gal"></div></section>
 <section id="cuadros" class="rv"><h2 data-t="t2">CUADROS DEL MUNDO</h2><p class="s" data-t="d2">Cada cuadro tiene un numerito. Aqui ves cuales estan libres.</p>
 <div class="flt"><button class="on" id="f0" data-t="all">Todos</button><button class="o" id="f1" data-t="free">Solo libres</button></div><div id="app"></div></section>
 <section id="privado" class="rv"><h2 data-t="t3">APARTADO PRIVADO</h2><div class="box" id="priv"></div></section>
+<section id="vip" class="rv"><h2>VIP</h2><div class="box" id="vipbox"></div></section>
 <section id="mas18" class="rv"><h2>ZONA +18</h2><div class="box" id="adult"></div></section>
 <footer>Club ND &middot; NeoDestiny</footer>
 <div id="lb"><i class="x" id="lx">&times;</i><i class="l" id="ll">&lsaquo;</i><img id="lbi"><i class="r" id="lr">&rsaquo;</i></div>
@@ -46,13 +47,15 @@ const PRECIO="1.00", MONEDA="EUR";
 const PAYPAL_ME="";          // tu usuario de paypal.me, ej. "ClubND"  (https://paypal.me/ClubND)
 const REVOLUT_ME="";         // tu usuario de revolut.me, ej. "clubnd"  (https://revolut.me/clubnd)
 const BIZUM="";              // telefono para Bizum (solo si es de Espana), ej. "600123456"
+const API_URL="https://script.google.com/macros/s/AKfycbx-_bSnORLDs5IysjzUTABBrScb8rNi-D6ghoS3V81U2NP6MAErHeny0CRhQKSV7zshzw/exec";
+const PLANES={vip:{n:"VIP",p:"5.00",d:{es:"2 semanas",en:"2 weeks"}},premium:{n:"VIP Premium",p:"11.00",d:{es:"1 mes",en:"1 month"}}};
 const PRIVADOS=[];           // correos de Google con acceso al apartado privado, ej. ["alguien@gmail.com"]
 // ===================================================
 const $=id=>document.getElementById(id);
 const T={es:{n1:"FOTOS",n2:"CUADROS",n3:"PRIVADO",ver:"Ver el club",s1:"cuadros VIP",s2:"salas principales",t1:"EL CLUB",d1:"Sala principal, Sala Pole, Recepcion y Privado VIP.",t2:"CUADROS DEL MUNDO",d2:"Cada cuadro tiene un numerito. Aqui ves cuales estan libres.",all:"Todos",free:"Solo libres",t3:"APARTADO PRIVADO",gate:"Inicia sesion con Google para entrar",libre:"Libre",ocu:"Ocupado",lock:"Apartado solo para miembros. Inicia sesion con Google.",ok:"Bienvenido/a.",nop:"Tu cuenta no tiene acceso a este apartado.",s18:"Esta zona es solo para mayores de 18 anos.",y18:"Soy mayor de 18",pag:"Acceso: pago unico",man:"Despues de pagar, enviale la captura a un administrador del club para activar tu acceso.",soon:"Pago proximamente.",unl:"Acceso desbloqueado en este navegador."},
 en:{n1:"PHOTOS",n2:"FRAMES",n3:"PRIVATE",ver:"See the club",s1:"VIP frames",s2:"main rooms",t1:"THE CLUB",d1:"Main hall, Pole room, Reception and VIP Private.",t2:"WORLD FRAMES",d2:"Every frame has a small number. See which ones are free.",all:"All",free:"Only free",t3:"PRIVATE AREA",gate:"Sign in with Google to enter",libre:"Free",ocu:"Taken",lock:"Members only. Sign in with Google.",ok:"Welcome.",nop:"Your account has no access to this area.",s18:"This area is for adults (18+) only.",y18:"I am over 18",pag:"Access: one-time payment",man:"After paying, send the screenshot to a club administrator to activate your access.",soon:"Payment coming soon.",unl:"Access unlocked on this browser."}};
 let L=localStorage.nd_lang||"es";
-function tr(){document.documentElement.lang=L;document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L][e.dataset.t];if(v)e.textContent=v});$("lang").textContent=L=="es"?"EN":"ES";drawFr();paintPriv();paso1()}
+function tr(){if(typeof vipUI=="function")vipUI();document.documentElement.lang=L;document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L][e.dataset.t];if(v)e.textContent=v});$("lang").textContent=L=="es"?"EN":"ES";drawFr();paintPriv();paso1()}
 $("lang").onclick=()=>{L=L=="es"?"en":"es";localStorage.nd_lang=L;tr()};
 // galeria + visor
 const FOTOS=[["sala-principal-1","Sala principal"],["sala-principal-2","Sala principal"],["sala-pole-1","Sala Pole"],["sala-pole-2","Sala Pole"],["recepcion-1","Recepcion"],["recepcion-2","Recepcion"],["privado-vip","Privado VIP"]];
@@ -90,6 +93,28 @@ function paso2(){const ad=$("adult");
  if(links.length||bizum){const x=document.createElement("p");x.className="s";x.textContent=T[L].man;mt.append(x)}
  if(PAYPAL_CLIENT_ID){const s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&currency="+MONEDA;
  s.onload=()=>paypal.Buttons({createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{value:PRECIO}}]}),onApprove:(d,a)=>a.order.capture().then(()=>{localStorage.nd_pagado="1";paso2()})}).render("#pp");document.head.append(s)}}
+// VIP: el cliente paga, manda su nombre de VRChat y un admin acepta el pago
+const VT={es:{pick:"Elige tu plan",name:"Tu nombre en VRChat (exacto)",contact:"Contacto opcional (correo o Discord)",paid:"Ya pagué",how:"¿Cómo pagaste?",ok:"Solicitud enviada. Un administrador revisará tu pago y, al aceptarlo, tu VIP aparecerá en el mundo (puede tardar unos minutos; vuelve a entrar al mundo).",err:"No se pudo enviar. Revisa el nombre y vuelve a intentarlo.",wait:"Ya enviaste una solicitud con ese nombre. Espera unos minutos.",busy:"Hay muchas solicitudes ahora mismo. Prueba más tarde.",pay1:"1) Paga",pay2:"2) Escribe tu nombre de VRChat y pulsa «Ya pagué»",soon:"Pago próximamente",shot:"Después de pagar, envía la captura a un administrador del club.",other:"Otro"},en:{pick:"Choose your plan",name:"Your VRChat name (exact)",contact:"Optional contact (email or Discord)",paid:"I paid",how:"How did you pay?",ok:"Request sent. An admin will check your payment and, once accepted, your VIP will show in the world (it may take a few minutes; rejoin the world).",err:"Could not send. Check the name and try again.",wait:"You already sent a request with that name. Wait a few minutes.",busy:"Too many requests right now. Try later.",pay1:"1) Pay",pay2:"2) Type your VRChat name and press “I paid”",soon:"Payment coming soon",shot:"After paying, send the screenshot to a club admin.",other:"Other"}};
+function vipUI(){const b=$("vipbox"),v=VT[L];b.textContent="";
+ const h=document.createElement("p");h.textContent=v.pick;b.append(h);
+ const sel=document.createElement("select");for(const k in PLANES){const o=document.createElement("option");o.value=k;o.textContent=PLANES[k].n+" - "+PLANES[k].p+" "+MONEDA+" ("+PLANES[k].d[L]+")";sel.append(o)}b.append(sel);
+ const pay=document.createElement("div");b.append(pay);
+ const nm=document.createElement("input");nm.placeholder=v.name;nm.maxLength=40;nm.className="vi";
+ const ct=document.createElement("input");ct.placeholder=v.contact;ct.maxLength=80;ct.className="vi";
+ const mt=document.createElement("select");for(const x of ["PayPal","Revolut","Bizum",v.other]){const o=document.createElement("option");o.value=x;o.textContent=v.how+" "+x;mt.append(o)}
+ const bt=document.createElement("button");bt.textContent=v.paid;const msg=document.createElement("p");msg.className="s";
+ b.append(nm,ct,mt,bt,msg);
+ const ok=/^[A-Za-z0-9._-]{2,40}$/,bz=/^[0-9+ ]{9,16}$/;
+ function paint(){pay.textContent="";const pl=PLANES[sel.value];const t=document.createElement("p");t.textContent=v.pay1+" "+pl.p+" "+MONEDA;pay.append(t);let n=0;
+  if(ok.test(PAYPAL_ME)){const a=document.createElement("a");a.href="https://paypal.me/"+PAYPAL_ME+"/"+pl.p+MONEDA;a.target="_blank";a.rel="noopener noreferrer";a.className="pay";a.textContent="PayPal.me";pay.append(a);n++}
+  if(ok.test(REVOLUT_ME)){const a=document.createElement("a");a.href="https://revolut.me/"+REVOLUT_ME;a.target="_blank";a.rel="noopener noreferrer";a.className="pay";a.textContent="Revolut";pay.append(a);n++}
+  if(bz.test(BIZUM)){const q=document.createElement("p");q.textContent="Bizum: "+BIZUM;pay.append(q);n++}
+  if(!n){const q=document.createElement("p");q.className="s";q.textContent=v.soon;pay.append(q)}else{const q=document.createElement("p");q.className="s";q.textContent=v.shot;pay.append(q)}
+  const q2=document.createElement("p");q2.className="s";q2.textContent=v.pay2;pay.append(q2)}
+ sel.onchange=paint;paint();
+ bt.onclick=async()=>{msg.textContent="";const nombre=nm.value.trim();if(nombre.length<3){msg.textContent=v.err;return}
+  bt.disabled=true;try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"vipSolicitud",nombre:nombre,plan:sel.value,metodo:mt.value,contacto:ct.value.trim()})});const j=await r.json();
+   msg.textContent=j.ok?v.ok:(j.error=="wait"?v.wait:(j.error=="busy"?v.busy:v.err))}catch(e){msg.textContent=v.err}bt.disabled=false}}
 // efectos: aparicion al hacer scroll + particulas neon
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});document.querySelectorAll(".rv").forEach(e=>io.observe(e));
 const cv=$("fx"),cx=cv.getContext("2d");let W,H,P=[];function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
