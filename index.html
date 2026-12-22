@@ -25,7 +25,7 @@ section{padding:44px 14px;max-width:1200px;margin:auto}h2{color:#d9a7ff;letter-s
 #lb i{position:absolute;top:50%;font-style:normal;font-size:50px;color:var(--o);cursor:pointer;padding:12px;user-select:none}#lb .l{left:6px}#lb .r{right:6px}#lb .x{top:10px;right:16px;font-size:36px}
 #gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;flex-direction:column;align-items:center;justify-content:center}
 footer{padding:34px;color:#7d6a98;font-size:13px}
-.vi,#vipbox select{display:block;width:100%;max-width:420px;margin:8px auto;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#1a0c28;color:#f4e9ff;font:inherit}a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
+.vi,#vipbox select,#adult select{display:block;width:100%;max-width:420px;margin:8px auto;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#1a0c28;color:#f4e9ff;font:inherit}.t18{text-align:center}.b18{width:110px;height:110px;margin:6px auto;border-radius:50%;border:3px solid #d6ac54;background:#1a0c28;color:#ecc66e;font:bold 38px Georgia,serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #a04ad0}.lg18{width:110px;height:110px;object-fit:contain}.gal18{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}.f18{min-height:60px;border:1px solid #d6ac5455;border-radius:8px;padding:4px;color:#7d6a98}.f18 img,.f18 video{width:100%;border-radius:6px;display:block}.c18{margin-top:18px;text-align:left}.l18{height:200px;overflow:auto;border:1px solid #d6ac5455;border-radius:10px;padding:8px;margin-bottom:8px}.m18{margin:6px 0}.m18.mio{text-align:right}.m18 b{color:#d9a7ff;font-size:13px}.m18 img{max-width:100%;border-radius:8px;display:block;margin-top:4px}a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
 <div id="gate"><h1 style="font-size:46px">CLUB ND</h1><p class="s" data-t="gate">Inicia sesion con Google para entrar</p><div id="gbtn"></div></div>
 <nav><a href="#fotos" data-t="n1">FOTOS</a><a href="#cuadros" data-t="n2">CUADROS</a><a href="#privado" data-t="n3">PRIVADO</a><a href="#vip">VIP</a><a href="#mas18">+18</a><button class="o" id="lang">EN</button></nav>
 <div class="hero"><h1>CLUB ND</h1><p>N E O D E S T I N Y</p><a class="btn" href="#fotos" data-t="ver">Ver el club</a></div>
@@ -76,23 +76,61 @@ fetch("frames.txt?t="+Math.floor(Date.now()/60000)).then(r=>r.text()).catch(()=>
 function jwt(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}}
 function paintPriv(){const u=sessionStorage.nd_user;$("priv").innerHTML=!GOOGLE_CLIENT_ID||!u?"<p>"+T[L].lock+"</p>":(PRIVADOS.includes(u)?"<p>"+T[L].ok+" "+u+"</p><p class='s'>(Contenido privado del dueno)</p>":"<p>"+T[L].nop+"</p>")}
 if(GOOGLE_CLIENT_ID&&!sessionStorage.nd_user){$("gate").style.display="flex";const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{const p=jwt(r.credential);if(p){sessionStorage.nd_user=p.email;$("gate").style.display="none";paintPriv()}}});google.accounts.id.renderButton($("gbtn"),{theme:"filled_black",size:"large"})};document.head.append(s)}
-// +18
-function paso1(){const ad=$("adult");ad.innerHTML="<p>"+T[L].s18+"</p><button id='si'>"+T[L].y18+"</button>";$("si").onclick=paso2}
-function paso2(){const ad=$("adult");
- if(localStorage.nd_pagado){ad.innerHTML="<p>"+T[L].unl+"</p>";return}
- const ok=/^[A-Za-z0-9._-]{2,40}$/, bz=/^[0-9+ ]{9,16}$/;
- const links=[];
- if(ok.test(PAYPAL_ME))links.push(["PayPal.me","https://paypal.me/"+PAYPAL_ME+"/"+PRECIO+MONEDA]);
- if(ok.test(REVOLUT_ME))links.push(["Revolut","https://revolut.me/"+REVOLUT_ME]);
- const bizum=bz.test(BIZUM)?BIZUM:"";
- if(!PAYPAL_CLIENT_ID&&!links.length&&!bizum){ad.innerHTML="<p>"+PRECIO+" "+MONEDA+"</p><p class='s'>"+T[L].soon+"</p>";return}
- ad.innerHTML="<p>"+T[L].pag+": "+PRECIO+" "+MONEDA+"</p><div id='pp'></div><div id='mt'></div>";
- const mt=$("mt");
- for(const[n,u]of links){const x=document.createElement("a");x.href=u;x.target="_blank";x.rel="noopener noreferrer";x.className="pay";x.textContent=n;mt.append(x)}
- if(bizum){const x=document.createElement("p");x.textContent="Bizum: "+bizum;mt.append(x)}
- if(links.length||bizum){const x=document.createElement("p");x.className="s";x.textContent=T[L].man;mt.append(x)}
- if(PAYPAL_CLIENT_ID){const s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&currency="+MONEDA;
- s.onload=()=>paypal.Buttons({createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{value:PRECIO}}]}),onApprove:(d,a)=>a.order.capture().then(()=>{localStorage.nd_pagado="1";paso2()})}).render("#pp");document.head.append(s)}}
+// +18: registro con correo, pago de PRECIO y aceptacion de un administrador
+const LOGO18="";             // direccion https de tu logo +18 (vacio = circulo con +18)
+const C18={es:{sub:"Contenido para mayores de 18 anos. Acceso con registro y pago de",enter:"Entrar",age:"Confirma que eres mayor de 18 anos.",mail:"Tu correo",send:"Enviar codigo",code:"Codigo de 6 cifras",go:"Entrar con el codigo",sent:"Te enviamos un codigo (mira tambien Spam).",bad:"Codigo incorrecto o caducado.",wait:"Espera un minuto antes de pedir otro codigo.",busy:"Demasiadas solicitudes ahora. Prueba mas tarde.",locked:"Demasiados fallos. Espera 10 minutos.",inv:"Revisa los datos.",sess:"Tu sesion termino. Entra otra vez.",out:"Salir",ageok:"Soy mayor de 18 anos",pay:"Paga",how:"Como pagaste?",paid:"Ya pague",soon:"Pago proximamente",shot:"Despues de pagar, mandanos la captura por el chat de abajo.",pend:"Tu pago esta en revision. Cuando un administrador lo acepte veras aqui el contenido.",rej:"Tu solicitud fue rechazada. Escribe a un administrador en el chat.",nocont:"Aun no hay contenido publicado. Vuelve pronto.",chat:"Chat con un administrador",msg:"Mensaje",snd:"Enviar",pic:"Captura de pago (opcional)",play:"Reproducir",big:"Archivo demasiado grande.",err:"No se pudo cargar.",sent2:"Solicitud enviada.",free:"Acceso concedido"},
+en:{sub:"Content for adults (18+). Access with sign-up and a payment of",enter:"Enter",age:"Confirm you are over 18.",mail:"Your email",send:"Send code",code:"6-digit code",go:"Enter with code",sent:"We sent you a code (check Spam too).",bad:"Wrong or expired code.",wait:"Wait a minute before asking for another code.",busy:"Too many requests now. Try later.",locked:"Too many failures. Wait 10 minutes.",inv:"Check your details.",sess:"Your session ended. Sign in again.",out:"Sign out",ageok:"I am over 18",pay:"Pay",how:"How did you pay?",paid:"I paid",soon:"Payment coming soon",shot:"After paying, send us the screenshot in the chat below.",pend:"Your payment is being reviewed. Once an admin accepts it you will see the content here.",rej:"Your request was rejected. Message an admin in the chat.",nocont:"No content published yet. Come back soon.",chat:"Chat with an admin",msg:"Message",snd:"Send",pic:"Payment screenshot (optional)",play:"Play",big:"File too large.",err:"Could not load.",sent2:"Request sent.",free:"Access granted"}};
+function h(t,a,k){const e=document.createElement(t);if(a)Object.assign(e,a);for(const c of k||[])e.append(c);return e}
+async function b18(d){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:sessionStorage.nd_b||""},d))});return r.json()}
+function reduce18(f){return new Promise(res=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.src=URL.createObjectURL(f)})}
+function paso1(){mas18()}
+function mas18(){const box=$("adult"),c=C18[L];box.textContent="";
+ const logo=/^https:\/\//.test(LOGO18)?h("img",{src:LOGO18,className:"lg18",alt:"+18"}):h("div",{className:"b18",textContent:"+18"});
+ box.append(h("div",{className:"t18"},[logo,h("p",{textContent:c.sub+" "+PRECIO+" "+MONEDA}),h("button",{textContent:c.enter,onclick:abre18})]))}
+function abre18(){const box=$("adult");if(!sessionStorage.nd_b)login18(box);else estado18(box)}
+function login18(box,msg){const c=C18[L];box.textContent="";
+ const ag=h("input",{type:"checkbox"}),lb=h("label",{},[ag,document.createTextNode(" "+c.ageok)]);
+ const em=h("input",{type:"email",placeholder:c.mail,className:"vi",maxLength:100,value:sessionStorage.nd_be||""});
+ const cd=h("input",{placeholder:c.code,className:"vi",maxLength:6,inputMode:"numeric"});
+ const m=h("p",{className:"s",textContent:msg||""}),b1=h("button",{textContent:c.send}),b2=h("button",{textContent:c.go});
+ const E={wait:c.wait,busy:c.busy,locked:c.locked,code:c.bad,invalid:c.inv};
+ b1.onclick=async()=>{if(!ag.checked){m.textContent=c.age;return}const e=em.value.trim().toLowerCase();sessionStorage.nd_be=e;b1.disabled=true;try{const r=await b18({action:"bCode",email:e});m.textContent=r.ok?c.sent:(E[r.error]||c.inv)}catch(x){m.textContent=c.inv}b1.disabled=false};
+ b2.onclick=async()=>{if(!ag.checked){m.textContent=c.age;return}const e=em.value.trim().toLowerCase();try{const r=await b18({action:"bVerify",email:e,code:cd.value.trim()});if(!r.ok){m.textContent=E[r.error]||c.inv;return}sessionStorage.nd_b=r.token;sessionStorage.nd_be=e;estado18(box)}catch(x){m.textContent=c.inv}};
+ box.append(lb,em,b1,cd,b2,m)}
+async function estado18(box){const c=C18[L];box.textContent="";
+ let r;try{r=await b18({action:"bEstado"})}catch(x){r={ok:false}}
+ if(!r.ok){sessionStorage.removeItem("nd_b");return login18(box,c.sess)}
+ box.append(h("p",{className:"s"},[document.createTextNode((sessionStorage.nd_be||"")+" "),h("button",{textContent:c.out,onclick:()=>{sessionStorage.removeItem("nd_b");mas18()}})]));
+ if(r.acceso==="aceptado"){box.append(h("p",{textContent:c.free}));const lst=await b18({action:"bLista"});if(lst.ok&&lst.items.length)galeria18(box,lst.items,c);else box.append(h("p",{className:"s",textContent:c.nocont}))}
+ else if(r.acceso==="pendiente")box.append(h("p",{textContent:c.pend}));
+ else{if(r.acceso==="rechazado")box.append(h("p",{className:"s",textContent:c.rej}));pago18(box,c)}
+ chat18(box,c)}
+const ioG=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ioG.unobserve(e.target);e.target._c()}}),{rootMargin:"200px"});
+function galeria18(box,items,c){const g=h("div",{className:"gal18"});
+ for(const it of items){const f=h("div",{className:"f18"});g.append(f);
+  const cargar=async()=>{f.textContent="...";let x;try{x=await b18({action:"bArchivo",id:it.id})}catch(e){x={ok:false}}f.textContent="";if(!x.ok){f.textContent=x.error=="big"?c.big:c.err;return}f.append(it.tipo=="video"?h("video",{src:x.data,controls:true,playsInline:true}):h("img",{src:x.data,alt:""}))};
+  if(it.tipo=="video")f.append(h("button",{textContent:"\u25B6 "+c.play,onclick:cargar}));else{f._c=cargar;ioG.observe(f)}}
+ box.append(g)}
+function pago18(box,c){const ok=/^[A-Za-z0-9._-]{2,40}$/,bz=/^[0-9+ ]{9,16}$/,w=h("div");let n=0;
+ w.append(h("p",{textContent:c.pay+" "+PRECIO+" "+MONEDA}));
+ if(ok.test(PAYPAL_ME)){w.append(h("a",{href:"https://paypal.me/"+PAYPAL_ME+"/"+PRECIO+MONEDA,target:"_blank",rel:"noopener noreferrer",className:"pay",textContent:"PayPal.me"}));n++}
+ if(ok.test(REVOLUT_ME)){w.append(h("a",{href:"https://revolut.me/"+REVOLUT_ME,target:"_blank",rel:"noopener noreferrer",className:"pay",textContent:"Revolut"}));n++}
+ if(bz.test(BIZUM)){w.append(h("p",{textContent:"Bizum: "+BIZUM}));n++}
+ if(PAYPAL_CLIENT_ID)w.append(h("div",{id:"pp18"}));
+ if(!n&&!PAYPAL_CLIENT_ID)w.append(h("p",{className:"s",textContent:c.soon}));else w.append(h("p",{className:"s",textContent:c.shot}));
+ const mt=h("select");for(const x of ["PayPal","Revolut","Bizum","Otro"])mt.append(h("option",{value:x,textContent:c.how+" "+x}));
+ const bt=h("button",{textContent:c.paid}),st=h("p",{className:"s"});
+ bt.onclick=async()=>{bt.disabled=true;try{const r=await b18({action:"bPago",metodo:mt.value});if(r.ok)estado18($("adult"));else st.textContent=c.err}catch(e){st.textContent=c.err}bt.disabled=false};
+ w.append(mt,bt,st);box.append(w);
+ if(PAYPAL_CLIENT_ID){const sc=h("script",{src:"https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&currency="+MONEDA});
+  sc.onload=()=>paypal.Buttons({createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{value:PRECIO}}]}),onApprove:(d,a)=>a.order.capture().then(()=>b18({action:"bPago",metodo:"PayPal SDK"}).then(()=>estado18($("adult"))))}).render("#pp18");document.head.append(sc)}}
+function chat18(box,c){const wrap=h("div",{className:"c18"}),lst=h("div",{className:"l18"}),t=h("input",{placeholder:c.msg,className:"vi",maxLength:500}),f=h("input",{type:"file",accept:"image/*",title:c.pic}),sb=h("button",{textContent:c.snd}),st=h("p",{className:"s"});
+ wrap.append(h("p",{textContent:c.chat}),lst,t,f,sb,st);box.append(wrap);let vistos=0,tm;
+ async function carga(){if(!document.body.contains(lst)){clearInterval(tm);return}let r;try{r=await b18({action:"bList"})}catch(e){return}if(!r.ok)return;
+  for(const m of r.msgs){if(m.id<=vistos)continue;vistos=m.id;const d=h("div",{className:"m18"+(m.mio?" mio":"")},[h("b",{textContent:m.autor}),h("div",{textContent:m.texto})]);lst.append(d);if(m.img)b18({action:"bImage",id:m.id}).then(x=>{if(x.ok)d.append(h("img",{src:x.data}))})}
+  lst.scrollTop=lst.scrollHeight}
+ sb.onclick=async()=>{const tx=t.value.trim(),fl=f.files[0];if(!tx&&!fl)return;sb.disabled=true;st.textContent="";try{const d={action:"bPost",text:tx};if(fl)d.image=await reduce18(fl);const r=await b18(d);if(r.ok){t.value="";f.value="";carga()}else st.textContent=r.error=="big"?c.big:(r.error=="busy"?c.busy:c.err)}catch(e){st.textContent=c.err}sb.disabled=false};
+ carga();tm=setInterval(carga,8000)}
 // VIP: el cliente paga, manda su nombre de VRChat y un admin acepta el pago
 const VT={es:{pick:"Elige tu plan",name:"Tu nombre en VRChat (exacto)",contact:"Contacto opcional (correo o Discord)",paid:"Ya pagué",how:"¿Cómo pagaste?",ok:"Solicitud enviada. Un administrador revisará tu pago y, al aceptarlo, tu VIP aparecerá en el mundo (puede tardar unos minutos; vuelve a entrar al mundo).",err:"No se pudo enviar. Revisa el nombre y vuelve a intentarlo.",wait:"Ya enviaste una solicitud con ese nombre. Espera unos minutos.",busy:"Hay muchas solicitudes ahora mismo. Prueba más tarde.",pay1:"1) Paga",pay2:"2) Escribe tu nombre de VRChat y pulsa «Ya pagué»",soon:"Pago próximamente",shot:"Después de pagar, envía la captura a un administrador del club.",other:"Otro"},en:{pick:"Choose your plan",name:"Your VRChat name (exact)",contact:"Optional contact (email or Discord)",paid:"I paid",how:"How did you pay?",ok:"Request sent. An admin will check your payment and, once accepted, your VIP will show in the world (it may take a few minutes; rejoin the world).",err:"Could not send. Check the name and try again.",wait:"You already sent a request with that name. Wait a few minutes.",busy:"Too many requests right now. Try later.",pay1:"1) Pay",pay2:"2) Type your VRChat name and press “I paid”",soon:"Payment coming soon",shot:"After paying, send the screenshot to a club admin.",other:"Other"}};
 function vipUI(){const b=$("vipbox"),v=VT[L];b.textContent="";
