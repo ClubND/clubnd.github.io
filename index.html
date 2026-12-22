@@ -25,7 +25,33 @@ section{padding:44px 14px;max-width:1200px;margin:auto}h2{color:#d9a7ff;letter-s
 #lb i{position:absolute;top:50%;font-style:normal;font-size:50px;color:var(--o);cursor:pointer;padding:12px;user-select:none}#lb .l{left:6px}#lb .r{right:6px}#lb .x{top:10px;right:16px;font-size:36px}
 #gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:20;flex-direction:column;align-items:center;justify-content:center}
 footer{padding:34px;color:#7d6a98;font-size:13px}
-.vi,#vipbox select,#adult select{display:block;width:100%;max-width:420px;margin:8px auto;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#1a0c28;color:#f4e9ff;font:inherit}.t18{text-align:center}.b18{width:110px;height:110px;margin:6px auto;border-radius:50%;border:3px solid #d6ac54;background:#1a0c28;color:#ecc66e;font:bold 38px Georgia,serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #a04ad0}.lg18{width:110px;height:110px;object-fit:contain}.gal18{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}.f18{min-height:60px;border:1px solid #d6ac5455;border-radius:8px;padding:4px;color:#7d6a98}.f18 img,.f18 video{width:100%;border-radius:6px;display:block}.c18{margin-top:18px;text-align:left}.l18{height:200px;overflow:auto;border:1px solid #d6ac5455;border-radius:10px;padding:8px;margin-bottom:8px}.m18{margin:6px 0}.m18.mio{text-align:right}.m18 b{color:#d9a7ff;font-size:13px}.m18 img{max-width:100%;border-radius:8px;display:block;margin-top:4px}a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}</style></head><body><canvas id="fx"></canvas>
+.vi,#vipbox select,#adult select{display:block;width:100%;max-width:420px;margin:8px auto;padding:10px;border-radius:8px;border:1px solid #d6ac54;background:#1a0c28;color:#f4e9ff;font:inherit}.t18{text-align:center}.b18{width:110px;height:110px;margin:6px auto;border-radius:50%;border:3px solid #d6ac54;background:#1a0c28;color:#ecc66e;font:bold 38px Georgia,serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #a04ad0}.lg18{width:110px;height:110px;object-fit:contain}.gal18{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}.f18{min-height:60px;border:1px solid #d6ac5455;border-radius:8px;padding:4px;color:#7d6a98}.f18 img,.f18 video{width:100%;border-radius:6px;display:block}.c18{margin-top:18px;text-align:left}.l18{height:200px;overflow:auto;border:1px solid #d6ac5455;border-radius:10px;padding:8px;margin-bottom:8px}.m18{margin:6px 0}.m18.mio{text-align:right}.m18 b{color:#d9a7ff;font-size:13px}.m18 img{max-width:100%;border-radius:8px;display:block;margin-top:4px}a.pay{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #d6ac54;border-radius:10px;color:#ecc66e;text-decoration:none;background:#1a0c28}a.pay:hover{background:#d6ac54;color:#1a0c28}
+/* ===== Diseno dragon ND: bronce dorado + morado brillante ===== */
+:root{--br1:#fbe3a0;--br2:#e0a14a;--br3:#9c5a1c;--vio:#b45cff}
+body{background:radial-gradient(1200px 700px at 50% -10%,#2a1050 0%,#0d0615 60%) fixed,var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background:
+ radial-gradient(circle at 50% 0,transparent 58%,#e0a14a 60%,transparent 64%) 0 0/34px 22px,
+ radial-gradient(circle at 50% 0,transparent 58%,#e0a14a 60%,transparent 64%) 17px 11px/34px 22px}
+h1{background:linear-gradient(180deg,var(--br1),var(--br2) 55%,var(--br3));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;animation:glow2 3s ease-in-out infinite alternate}
+@keyframes glow2{from{filter:drop-shadow(0 0 6px #a04ad0) drop-shadow(0 0 18px #a04ad0aa)}to{filter:drop-shadow(0 0 12px #d9a7ff) drop-shadow(0 0 34px #b45cff)}}
+h2{background:linear-gradient(180deg,var(--br1),var(--br2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;position:relative;padding-bottom:22px}
+h2::after{content:"\25C6  \25C7  \25C6";display:block;position:absolute;left:0;right:0;bottom:0;font-size:12px;letter-spacing:10px;-webkit-text-fill-color:var(--vio);color:var(--vio);text-shadow:0 0 10px var(--vio)}
+nav{background:linear-gradient(#150a24ee,#0d0615ee);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--br2),var(--vio),var(--br2),transparent) 1}
+nav a:hover{border-color:var(--vio);text-shadow:0 0 10px var(--vio)}
+.btn,button{background:linear-gradient(180deg,var(--br1),var(--br2) 60%,var(--br3));box-shadow:inset 0 1px 0 #fff8,0 2px 10px #0008;border:1px solid #ffe7a855}
+.btn:hover,button:hover{box-shadow:0 0 22px var(--vio),inset 0 1px 0 #fff8}
+button.o{background:transparent;border:1px solid var(--br2);box-shadow:none}
+.hero{background:linear-gradient(#0d061566,#0d0615),radial-gradient(600px 400px at 50% 40%,#5a1fa066,transparent),url(img/sala-principal-1.jpg) center/cover}
+.box,.stat,.c{border-image:none;border:2px solid transparent;background:linear-gradient(#1a0c28f0,#140922f0) padding-box,linear-gradient(135deg,var(--br1),var(--vio) 50%,var(--br3)) border-box;box-shadow:0 0 22px #6a22b055}
+.stat{border-width:1px}
+.gal div{border:2px solid transparent;background:linear-gradient(#000,#000) padding-box,linear-gradient(135deg,var(--br1),var(--vio),var(--br3)) border-box}
+.gal div:hover{box-shadow:0 0 26px #b45cffaa}
+.b18{border:3px solid var(--br2);box-shadow:0 0 22px var(--vio),inset 0 0 14px #b45cff66;background:radial-gradient(circle,#2a1050,#14091f)}
+.b18{background-clip:padding-box}
+footer{border-top:1px solid #e0a14a33}
+::selection{background:var(--vio);color:#fff}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style></head><body><canvas id="fx"></canvas>
 <div id="gate"><img src="img/logo_nd.webp" class="dragon" alt="ND" width="200" height="200"><h1 style="font-size:46px">CLUB ND</h1><p class="s" data-t="gate">Inicia sesion con Google para entrar</p><div id="gbtn"></div></div>
 <nav><a href="#fotos" data-t="n1">FOTOS</a><a href="#cuadros" data-t="n2">CUADROS</a><a href="#privado" data-t="n3">PRIVADO</a><a href="#vip">VIP</a><a href="#mas18">+18</a><button class="o" id="lang">EN</button></nav>
 <div class="hero"><img src="img/logo_nd.webp" class="dragon" alt="ND" width="260" height="260"><h1>CLUB ND</h1><p>N E O D E S T I N Y</p><a class="btn" href="#fotos" data-t="ver">Ver el club</a></div>
